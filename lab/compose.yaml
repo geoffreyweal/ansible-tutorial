@@ -1,0 +1,35 @@
+# Four practice servers. Every port is on 127.0.0.1, so only your own
+# computer can reach them.
+name: ansible-lab
+
+x-node: &node
+  build: .
+  image: ansible-tutorial-node
+  init: true
+  # Lets service scripts see processes owned by other users, as on a real
+  # server. Without it, restarting Redis silently does nothing.
+  cap_add: [SYS_PTRACE]
+  volumes:
+    - ./keys/lab_key.pub:/lab/lab_key.pub:ro
+
+services:
+  web1:
+    <<: *node
+    hostname: web1
+    ports: ["127.0.0.1:2221:22", "127.0.0.1:8081:80"]
+
+  web2:
+    <<: *node
+    hostname: web2
+    ports: ["127.0.0.1:2222:22", "127.0.0.1:8082:80"]
+
+  db1:
+    <<: *node
+    hostname: db1
+    ports: ["127.0.0.1:2223:22"]
+
+  # Not used until the exercises.
+  lb1:
+    <<: *node
+    hostname: lb1
+    ports: ["127.0.0.1:2224:22", "127.0.0.1:8080:80"]

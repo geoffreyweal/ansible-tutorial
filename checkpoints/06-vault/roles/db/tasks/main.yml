@@ -1,0 +1,27 @@
+---
+- name: Install Redis
+  ansible.builtin.apt:
+    name: redis-server
+    state: present
+
+- name: Write the Redis settings
+  ansible.builtin.template:
+    src: tutorial.conf.j2
+    dest: /etc/redis/tutorial.conf
+    owner: redis
+    group: redis
+    mode: "0640"
+  no_log: true
+  notify: Restart Redis
+
+- name: Load the settings from the main Redis configuration
+  ansible.builtin.lineinfile:
+    path: /etc/redis/redis.conf
+    line: include /etc/redis/tutorial.conf
+  notify: Restart Redis
+
+- name: Make sure Redis is running
+  ansible.builtin.service:
+    name: redis-server
+    state: started
+    enabled: true

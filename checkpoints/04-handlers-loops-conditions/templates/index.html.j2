@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ site_title }}</title>
+</head>
+<body style="font-family: sans-serif; border-top: 1rem solid {{ site_colour }}">
+  <h1>{{ site_title }}: {{ inventory_hostname }}</h1>
+  <p>Looked after by {{ site_owner }}.</p>
+  <p>Running {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}.</p>
+  <h2>All web servers</h2>
+  <ul>
+{% for host in groups['web'] %}
+    <li>{{ host }}{% if host == inventory_hostname %} (this one){% endif %}</li>
+{% endfor %}
+  </ul>
+</body>
+</html>

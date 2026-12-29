@@ -1,0 +1,7 @@
+# {{ ansible_managed }}
+server {
+    listen 80 default_server;
+    server_name {{ inventory_hostname }};
+    root {{ web_root }};
+    index index.html;
+}

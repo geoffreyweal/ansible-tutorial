@@ -1,0 +1,28 @@
+---
+- name: Release a new version, one web server at a time
+  hosts: web
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+
+  vars:
+    release: "1.0"
+    health_url: http://localhost/version.txt
+
+  tasks:
+    - name: Install the new version
+      ansible.builtin.copy:
+        content: "{{ release }}\n"
+        dest: "{{ web_root | default('/var/www/tutorial') }}/version.txt"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Wait until this server is serving the new version
+      ansible.builtin.uri:
+        url: "{{ health_url }}"
+        return_content: true
+      register: health
+      until: health.status == 200 and release in health.content
+      retries: 3
+      delay: 2

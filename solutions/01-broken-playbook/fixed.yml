@@ -1,0 +1,17 @@
+---
+- name: Put a status page on the web servers
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Create the status folder
+      ansible.builtin.file:
+        path: /var/www/tutorial/status
+        state: directory
+        mode: "0755"
+
+    - name: Write the status page
+      ansible.builtin.copy:
+        content: "{{ inventory_hostname }} is up, running {{ ansible_facts['distribution'] }}\n"
+        dest: /var/www/tutorial/status/index.html
+        mode: "0644"

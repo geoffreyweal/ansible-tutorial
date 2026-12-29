@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+upstream web_servers {
+    zone web_servers 64k;
+{% for host in groups['web'] %}
+    server {{ host }}:80;
+{% endfor %}
+}
+
+server {
+    listen 80 default_server;
+
+    location / {
+        proxy_pass http://web_servers;
+    }
+}

@@ -1,0 +1,21 @@
+---
+all:
+  vars:
+    ansible_host: 127.0.0.1
+    ansible_user: ansible
+    ansible_ssh_private_key_file: ../lab/keys/lab_key
+  children:
+    web:
+      hosts:
+        web1:
+          ansible_port: 2221
+        web2:
+          ansible_port: 2222
+    db:
+      hosts:
+        db1:
+          ansible_port: 2223
+    lb:
+      hosts:
+        lb1:
+          ansible_port: 2224

@@ -1,0 +1,21 @@
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
+
+# Your own work while following the tutorial
+/workspace/
+
+# Built documentation
+/Documentation/site/
+.cache/
+__pycache__/
+
+# SSH keys for the practice servers
+lab/keys/*
+!lab/keys/.gitkeep
+
+# Ansible
+.ansible/
+*.retry
+.vault_pass*

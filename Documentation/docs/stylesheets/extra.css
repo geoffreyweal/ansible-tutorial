@@ -1,0 +1,11 @@
+/* The Ansible brand colour, darkened where needed so white text is readable. */
+:root > * {
+  --md-primary-fg-color:        #C00000;
+  --md-primary-fg-color--light: #E04040;
+  --md-primary-fg-color--dark:  #8F0000;
+}
+
+/* Brighter links in dark mode. */
+[data-md-color-scheme="slate"] {
+  --md-typeset-a-color: #ff8a80;
+}

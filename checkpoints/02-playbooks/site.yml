@@ -1,0 +1,44 @@
+---
+- name: Configure the web servers
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Copy the home page
+      ansible.builtin.copy:
+        src: index.html
+        dest: /var/www/html/index.html
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Make sure nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+- name: Configure the database server
+  hosts: db
+  become: true
+
+  tasks:
+    - name: Install Redis
+      ansible.builtin.apt:
+        name: redis-server
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Make sure Redis is running
+      ansible.builtin.service:
+        name: redis-server
+        state: started
+        enabled: true

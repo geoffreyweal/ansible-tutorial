@@ -1,0 +1,8 @@
+---
+site_owner: Your Name
+
+common_team:
+  - name: aroha
+    shell: /bin/bash
+  - name: sam
+    shell: /bin/sh

@@ -1,0 +1,103 @@
+---
+- name: Configure every server
+  hosts: all
+  become: true
+  tags: common
+
+  tasks:
+    - name: Stop early on an unsupported operating system
+      ansible.builtin.assert:
+        that: ansible_facts['os_family'] == 'Debian'
+        fail_msg: This playbook only supports Debian and Ubuntu.
+        quiet: true
+
+    - name: Install the common packages
+      ansible.builtin.apt:
+        name: "{{ common_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create an account for each team member
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        shell: "{{ item.shell }}"
+        state: present
+      loop: "{{ team }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+- name: Configure the web servers
+  hosts: web
+  become: true
+  tags: web
+
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Create the web root
+      ansible.builtin.file:
+        path: "{{ web_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Write the home page
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: "{{ web_root }}/index.html"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Write the nginx site configuration
+      ansible.builtin.template:
+        src: site.conf.j2
+        dest: /etc/nginx/sites-available/default
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Make sure nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Check that nginx accepts its configuration
+      ansible.builtin.command: nginx -t
+      register: nginx_test
+      changed_when: false
+
+    - name: Show what nginx said
+      ansible.builtin.debug:
+        var: nginx_test.stderr_lines
+      when: show_nginx_test | default(false) | bool
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+- name: Configure the database server
+  hosts: db
+  become: true
+  tags: db
+
+  tasks:
+    - name: Install Redis
+      ansible.builtin.apt:
+        name: redis-server
+        state: present
+
+    - name: Make sure Redis is running
+      ansible.builtin.service:
+        name: redis-server
+        state: started
+        enabled: true

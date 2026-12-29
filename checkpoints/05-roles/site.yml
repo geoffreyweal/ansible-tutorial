@@ -1,0 +1,21 @@
+---
+- name: Configure every server
+  hosts: all
+  become: true
+  tags: common
+  roles:
+    - common
+
+- name: Configure the web servers
+  hosts: web
+  become: true
+  tags: web
+  roles:
+    - web
+
+- name: Configure the database server
+  hosts: db
+  become: true
+  tags: db
+  roles:
+    - db
